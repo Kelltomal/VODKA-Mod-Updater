@@ -1,40 +1,54 @@
+**English** · [Русский](README.ru.md)
+
 # VODKA Mod Updater
 
-Unofficial Windows x64 companion for [VODKA](https://github.com/skuza-oss/vodka). This is a standalone prototype for [issue #4740](https://github.com/skuza-oss/vodka/issues/4740). It checks installed mods before starting the launcher. The window and reports are in Russian.
+An unofficial Windows x64 companion for [VODKA](https://github.com/skuza-oss/vodka). Check installed mods, review changed files and choose between local development and GitHub updates. See [the original proposal](https://github.com/skuza-oss/vodka/issues/4740).
 
-## [Download for Windows x64 · Скачать для Windows](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest)
+**[Download Setup](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-Setup.exe)** · [Portable ZIP](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-portable-win-x64.zip) · [Release notes](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest)
 
-[Setup.exe](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-Setup.exe) · [Portable ZIP](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-portable-win-x64.zip)
-## Установка за минуту
+## Install on Windows x64
 
-1. Закройте игру и VODKA. В разделе **Assets** скачайте **VODKA-Mod-Updater-Setup.exe**. Нужен только этот файл.
-2. Запустите установщик. Проверьте найденную папку. Если поле пустое, нажмите **Обзор** и выберите **vodka-launcher.exe**.
-3. Оставьте галочку для автообновления проверенных модов или снимите её для простой проверки версий. Нажмите **Установить**.
-4. Откройте **VODKA** на рабочем столе. После проверки откроется лаунчер. Запустите игру как обычно.
+### 1. Install the updater
 
-**Обновление программы.** Закройте обновлятор и запустите новый Setup. Установка для текущего пользователя. Python и права администратора не требуются. Сборка Windows x64 без цифровой подписи.
+Close VODKA and the game. Download **VODKA-Mod-Updater-Setup.exe** from the [latest release](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest). It includes the updater and needs no Python installation or administrator rights. The Windows build is unsigned.
 
-**Без установки.** Распакуйте архив **VODKA-Mod-Updater-portable-win-x64.zip** целиком в постоянную папку. Запустите **CreateShortcut.cmd**, проверьте путь и нажмите **Создать ярлык**. Не перемещайте папку. Для проверки без обновления и запуска игры используйте **Scan.cmd**.
+Run Setup. Check the folder it found or click **Browse** and select **vodka-launcher.exe**. Leave the checkbox selected for automatic updates, or clear it to check versions only. Click **Install**. Setup saves a copy of your existing VODKA desktop shortcut.
 
-**Удаление.** Откройте «Параметры Windows → Приложения → Установленные приложения» и удалите VODKA Mod Updater. Если ярлык всё ещё ведёт на установленную программу, он заменится сохранённым оригиналом при наличии копии. Для переносной версии удалите ярлык вручную. Копия лежит в `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Моды и настройки сохраняются.
+![Setup with the VODKA folder, automatic updates checkbox and Install button](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/setup-en.png)
 
-Неизвестные или изменённые файлы могут не распознаться. Перед автообновлением сохраните копию модов.
+### 2. Create the shortcut manually only if you chose the portable ZIP
 
-## Windows installation
+**Skip this step if you used Setup.** Extract **VODKA-Mod-Updater-portable-win-x64.zip** to a permanent folder. Run **CreateShortcut.cmd**, verify the VODKA folder and click **Create shortcut**. Keep the extracted folder in place. Run the same command again to change the folder or update mode.
 
-1. Close the game and VODKA. Under **Assets**, download **VODKA-Mod-Updater-Setup.exe**. This unsigned Windows x64 installer includes the app. No Python or administrator rights required.
-2. Run Setup. Check the detected folder or click **Browse** and select **vodka-launcher.exe**.
-3. Leave automatic updates checked to apply verified updates, or clear it for version checks only. Click **Install**.
-4. Open **VODKA** on the desktop. The updater checks your mods and opens the launcher. Start the game as usual.
+![Portable shortcut tool showing Create shortcut](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/shortcut-en.png)
 
-**Upgrade** by closing the updater and running the new Setup. Rerun Setup to change the folder or mode.
+### 3. Check your mods and launch VODKA
 
-**Portable option.** Extract **VODKA-Mod-Updater-portable-win-x64.zip** into a permanent folder. Run **CreateShortcut.cmd**, confirm the VODKA folder and click **Create shortcut**. Keep the folder in place. Use **Scan.cmd** for a check without updates or launch.
+Open **VODKA** on the desktop. The updater checks installed packages and then opens the launcher. Start the game as usual. For a check without starting VODKA, run **Scan.cmd** from the updater folder.
 
-**Uninstall** via Windows Settings → Apps → Installed apps → VODKA Mod Updater. Setup restores the previous shortcut if available and the current link still targets the installed updater. Portable users can remove the shortcut manually. The original shortcut backup is at `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Mods and settings remain.
+![Example of the mod check with versions, sources and status for ten packages](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/mod-check-en.png)
 
-Only matching profiles are eligible for updates. Back up mods before enabling automatic updates.
+The screenshots use an example folder and sample mod profiles. Results depend on your installation. Back up your mods before enabling automatic updates.
 
+### 4. Review missing or modified files
+
+Select **Mod files**. If the updater finds a mismatch, it pauses and shows which files differ. Select a package and then the affected files. Use **Repair selected** and confirm to restore those files from the verified release. Modified files are backed up first. Use **Exclude / include** for intentional changes or missing optional scripts. For an unknown version, compare it manually with the official release. The updater will not guess which files to replace.
+
+![File review showing a missing script and a modified script with Repair selected](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/repair-en.png)
+
+### 5. Keep a local project or switch to GitHub
+
+In **Mod files**, select a package or an additional file and click **Local development**. The updater remembers this choice for the installation and skips its updates. Select **GitHub updates** to resume checks. Built-in packages return to their original repository. For your own file, enter or change the public GitHub repository URL and click **Check release**.
+
+![A local script selected with GitHub updates available](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/local-en.png)
+
+For a custom file the latest release needs a matching filename or one ZIP containing exactly one file of that name. A published SHA-256 digest is required. Review the repository and release before confirming any replacement. A different file is not necessarily newer. Custom files are never silently replaced. Use **Done** to return to the main window.
+
+## Upgrade or uninstall
+
+Close the updater and rerun Setup to upgrade or change settings. To uninstall, open **Windows Settings → Apps → Installed apps → VODKA Mod Updater**. If the shortcut still targets the installed updater, the uninstaller restores your previous shortcut when a backup exists. For portable installations, remove the shortcut manually. Your mods and settings remain in place.
+
+The original shortcut backup is stored at `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`.
 
 ## Other entry points
 
@@ -49,9 +63,9 @@ Only use a trusted installation. The build is unsigned. No game, mods or launche
 
 ## How detection works
 
-The local baseline contains SHA-256 fingerprints and relative paths derived from ten public releases. A first match requires all tracked files for a package. Only a baseline match or a previous verified installation managed by this app can enter the update path. Missing versions and customized installations can show **Нет совпадения**. This does not mean a mod is absent. A local change to a tracked file blocks replacement.
+The local baseline contains SHA-256 fingerprints and relative paths derived from ten public releases. A first match requires all tracked files for a package. Only a baseline match or a previous verified installation managed by this app can enter the update path. Missing versions and customized installations can show **Not detected** or **Unknown version**. This does not mean a mod is absent. A local change to a tracked file blocks replacement.
 
-The [PortWatch feed](https://portwatch-vi.xyz/data/mods.json) is cached for six hours. Known packages are matched by repository. Additional files are checked for unique names and embedded repository URLs. These hints appear in **Файлы модов** and cannot trigger installation. No local file contents are sent to PortWatch. GitHub remains the source of release downloads. Editing associations in the UI is a proposed feature.
+The [PortWatch feed](https://portwatch-vi.xyz/data/mods.json) is cached for six hours. Known packages are matched by repository. Additional files are checked for unique names and embedded repository URLs. These hints appear in the file report and cannot trigger installation. No local file contents are sent to PortWatch. GitHub remains the source of release downloads. Additional scripts can be linked to a public GitHub release manually.
 
 | Project | Baseline |
 | --- | --- |
@@ -91,4 +105,6 @@ The implementation was prepared with OpenAI Codex. The banner is AI-generated. T
 
 ## Publishing each release
 
-Set the version in Setup.cs. After build.cmd, run `powershell -NoProfile -File .\package.ps1`. This builds and tests Setup, packages the portable ZIP and generates **release/RELEASE.md** from **INSTALL.md** with current SHA-256 hashes. Include the generated notes in every release. Use **PublishRelease.cmd** with a new version tag after pushing the matching commit and signing in to GitHub CLI.
+Set the version in Setup.cs. After build.cmd, run `powershell -NoProfile -File .\package.ps1`. This builds and tests Setup, packages the portable ZIP and generates **release/RELEASE.md** from **INSTALL.md** with current SHA-256 hashes. Include the generated notes in every release. Use **PublishRelease.cmd** with a matching published tag after signing in to GitHub CLI. Keep all five English screenshots in the repository. The packaging script checks that every screenshot is present before building the release notes.
+
+

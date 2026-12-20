@@ -1,29 +1,45 @@
-## Установка за минуту
+[![Читать на русском](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/read-ru.svg)](https://github.com/Kelltomal/VODKA-Mod-Updater/blob/main/README.ru.md)
 
-1. Закройте игру и VODKA. В разделе **Assets** скачайте **VODKA-Mod-Updater-Setup.exe**. Нужен только этот файл.
-2. Запустите установщик. Проверьте найденную папку. Если поле пустое, нажмите **Обзор** и выберите **vodka-launcher.exe**.
-3. Оставьте галочку для автообновления проверенных модов или снимите её для простой проверки версий. Нажмите **Установить**.
-4. Откройте **VODKA** на рабочем столе. После проверки откроется лаунчер. Запустите игру как обычно.
+## Install on Windows x64
 
-**Обновление программы.** Закройте обновлятор и запустите новый Setup. Установка для текущего пользователя. Python и права администратора не требуются. Сборка Windows x64 без цифровой подписи.
+### 1. Install the updater
 
-**Без установки.** Распакуйте архив **VODKA-Mod-Updater-portable-win-x64.zip** целиком в постоянную папку. Запустите **CreateShortcut.cmd**, проверьте путь и нажмите **Создать ярлык**. Не перемещайте папку. Для проверки без обновления и запуска игры используйте **Scan.cmd**.
+Close VODKA and the game. Download **VODKA-Mod-Updater-Setup.exe** from **Assets** below. It includes the updater and needs no Python installation or administrator rights. The Windows build is unsigned.
 
-**Удаление.** Откройте «Параметры Windows → Приложения → Установленные приложения» и удалите VODKA Mod Updater. Если ярлык всё ещё ведёт на установленную программу, он заменится сохранённым оригиналом при наличии копии. Для переносной версии удалите ярлык вручную. Копия лежит в `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Моды и настройки сохраняются.
+Run Setup. Check the folder it found or click **Browse** and select **vodka-launcher.exe**. Leave the checkbox selected for automatic updates, or clear it to check versions only. Click **Install**. Setup saves a copy of your existing VODKA desktop shortcut.
 
-Неизвестные или изменённые файлы могут не распознаться. Перед автообновлением сохраните копию модов.
+![Setup with the VODKA folder, automatic updates checkbox and Install button](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/setup-en.png)
 
-## Windows installation
+### 2. Create the shortcut manually only if you chose the portable ZIP
 
-1. Close the game and VODKA. Under **Assets**, download **VODKA-Mod-Updater-Setup.exe**. This unsigned Windows x64 installer includes the app. No Python or administrator rights required.
-2. Run Setup. Check the detected folder or click **Browse** and select **vodka-launcher.exe**.
-3. Leave automatic updates checked to apply verified updates, or clear it for version checks only. Click **Install**.
-4. Open **VODKA** on the desktop. The updater checks your mods and opens the launcher. Start the game as usual.
+**Skip this step if you used Setup.** Extract **VODKA-Mod-Updater-portable-win-x64.zip** to a permanent folder. Run **CreateShortcut.cmd**, verify the VODKA folder and click **Create shortcut**. Keep the extracted folder in place. Run the same command again to change the folder or update mode.
 
-**Upgrade** by closing the updater and running the new Setup. Rerun Setup to change the folder or mode.
+![Portable shortcut tool showing Create shortcut](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/shortcut-en.png)
 
-**Portable option.** Extract **VODKA-Mod-Updater-portable-win-x64.zip** into a permanent folder. Run **CreateShortcut.cmd**, confirm the VODKA folder and click **Create shortcut**. Keep the folder in place. Use **Scan.cmd** for a check without updates or launch.
+### 3. Check your mods and launch VODKA
 
-**Uninstall** via Windows Settings → Apps → Installed apps → VODKA Mod Updater. Setup restores the previous shortcut if available and the current link still targets the installed updater. Portable users can remove the shortcut manually. The original shortcut backup is at `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Mods and settings remain.
+Open **VODKA** on the desktop. The updater checks installed packages and then opens the launcher. Start the game as usual. For a check without starting VODKA, run **Scan.cmd** from the updater folder.
 
-Only matching profiles are eligible for updates. Back up mods before enabling automatic updates.
+![Example of the mod check with versions, sources and status for ten packages](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/mod-check-en.png)
+
+The screenshots use an example folder and sample mod profiles. Results depend on your installation. Back up your mods before enabling automatic updates.
+
+### 4. Review missing or modified files
+
+Select **Mod files**. If the updater finds a mismatch, it pauses and shows which files differ. Select a package and then the affected files. Use **Repair selected** and confirm to restore those files from the verified release. Modified files are backed up first. Use **Exclude / include** for intentional changes or missing optional scripts. For an unknown version, compare it manually with the official release. The updater will not guess which files to replace.
+
+![File review showing a missing script and a modified script with Repair selected](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/repair-en.png)
+
+### 5. Keep a local project or switch to GitHub
+
+In **Mod files**, select a package or an additional file and click **Local development**. The updater remembers this choice for the installation and skips its updates. Select **GitHub updates** to resume checks. Built-in packages return to their original repository. For your own file, enter or change the public GitHub repository URL and click **Check release**.
+
+![A local script selected with GitHub updates available](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/local-en.png)
+
+For a custom file the latest release needs a matching filename or one ZIP containing exactly one file of that name. A published SHA-256 digest is required. Review the repository and release before confirming any replacement. A different file is not necessarily newer. Custom files are never silently replaced. Use **Done** to return to the main window.
+
+## Upgrade or uninstall
+
+Close the updater and rerun Setup to upgrade or change settings. To uninstall, open **Windows Settings → Apps → Installed apps → VODKA Mod Updater**. If the shortcut still targets the installed updater, the uninstaller restores your previous shortcut when a backup exists. For portable installations, remove the shortcut manually. Your mods and settings remain in place.
+
+The original shortcut backup is stored at `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`.
