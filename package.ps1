@@ -3,6 +3,10 @@ $guide=Get-Content INSTALL.md -Raw -Encoding UTF8
 foreach($image in 'setup-en.png','shortcut-en.png','mod-check-en.png','repair-en.png','local-en.png'){
  if(!(Test-Path -LiteralPath $image) -or !$guide.Contains("/"+$image+")")){throw "Missing guide screenshot: $image"}
 }
+$ruGuide=Get-Content README.ru.md -Raw -Encoding UTF8
+foreach($image in 'mod-check-ru.png','repair-ru.png','local-ru.png'){
+ if(!(Test-Path -LiteralPath $image) -or !$ruGuide.Contains("/"+$image+")")){throw "Missing Russian screenshot: $image"}
+}
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $cc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"

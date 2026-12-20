@@ -101,6 +101,8 @@ class Setup {
    if(!File.Exists(target))throw new IOException("Extract the entire ZIP first.");
    MakeLink(folder,target,auto);
   }
+  string ini=Path.Combine(state,"config.ini");
+  if(!File.Exists(ini))File.WriteAllText(ini,"[interface]\r\nlanguage = en\r\n",new UTF8Encoding(false));
   File.WriteAllText(Path.Combine(state,"folder.txt"),folder,new UTF8Encoding(false));
  }
  static void Register(){
@@ -150,9 +152,24 @@ class Setup {
   w.Controls.AddRange(new Control[]{box,browse,auto,note,go,cancel});w.ActiveControl=go;w.AcceptButton=go;w.CancelButton=cancel;
   return w;
  }
- const string Version="0.1.1";
+ const string Version="0.1.2";
  [STAThread] static int Main(string[] args){
   Application.EnableVisualStyles();
+#if !TEST
+  try{
+   string ini=Path.Combine(state,"config.ini");
+   if(File.Exists(ini)){
+    bool section=false;
+    ru=false;
+    foreach(string line in File.ReadAllLines(ini)){
+     string entry=line.Trim();
+     if(entry.StartsWith("[")){section=entry=="[interface]";continue;}
+     string[] pair=entry.Split(new[]{'='},2);
+     if(section && pair.Length==2 && Same(pair[0].Trim(),"language"))ru=Same(pair[1].Trim(),"ru");
+    }
+   }
+  }catch(IOException){}
+#endif
   try{
 #if TEST
    string test=Path.GetFullPath("test-profile");
@@ -166,7 +183,13 @@ class Setup {
     ru=lang;using(var w=Window()){w.StartPosition=FormStartPosition.Manual;w.Location=new Point(-10000,-10000);w.ShowInTaskbar=false;w.Show();w.Update();using(var b=new Bitmap(w.Width,w.Height)){w.DrawToBitmap(b,new Rectangle(0,0,w.Width,w.Height));b.Save(lang?"ru.png":"en.png");}}
    }
    if(!Same(Detect(),folder))throw new Exception("Detect");
-   Install(folder,true);Install(folder,true);
+      string testIni=Path.Combine(state,"config.ini");
+   if(File.Exists(testIni))File.Delete(testIni);
+   Install(folder,true);
+   if(File.ReadAllLines(testIni).Length!=2||File.ReadAllLines(testIni)[1]!="language = en")throw new Exception("Invalid default INI");
+   File.WriteAllText(testIni,"[interface]\r\nlanguage = ru\r\n");
+   Install(folder,true);
+   if(File.ReadAllLines(testIni)[1]!="language = ru")throw new Exception("Config reset");
    if(!Same(Target(Link),Path.Combine(dir,App))||Shell().CreateShortcut(Link).Arguments!="--auto "+Q(folder))throw new Exception("Install");
    if(!File.ReadAllBytes(Path.Combine(dir,App)).SequenceEqual(File.ReadAllBytes(Path.Combine("dist",App))))throw new Exception("Payload");
    Remove();
@@ -202,6 +225,7 @@ class Setup {
   }
  }
 }
+
 
 
 

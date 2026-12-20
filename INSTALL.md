@@ -1,5 +1,16 @@
 [![Читать на русском](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/read-ru.svg)](https://github.com/Kelltomal/VODKA-Mod-Updater/blob/main/README.ru.md)
 
+## Switch to Russian
+
+Open **Mod files → Language • config.ini**, or press **Win + R** and enter `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\config.ini`. Setup or the first run creates this file. Under `[interface]`, change the existing language line and save the file.
+
+```ini
+[interface]
+language = ru
+```
+
+Restart the updater. Use `language = en` for English, the default. The setting is shared by installed and portable copies under your Windows account. Reinstalling keeps your choice.
+
 ## Install on Windows x64
 
 ### 1. Install the updater

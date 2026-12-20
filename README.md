@@ -6,6 +6,17 @@ An unofficial Windows x64 companion for [VODKA](https://github.com/skuza-oss/vod
 
 **[Download Setup](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-Setup.exe)** · [Portable ZIP](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-portable-win-x64.zip) · [Release notes](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest)
 
+## Switch to Russian
+
+Open **Mod files → Language • config.ini**, or press **Win + R** and enter `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\config.ini`. Setup or the first run creates this file. Under `[interface]`, change the existing language line and save the file.
+
+```ini
+[interface]
+language = ru
+```
+
+Restart the updater. Use `language = en` for English, the default. The setting is shared by installed and portable copies under your Windows account. Reinstalling keeps your choice.
+
 ## Install on Windows x64
 
 ### 1. Install the updater
