@@ -2,9 +2,41 @@
 
 Unofficial Windows x64 companion for [VODKA](https://github.com/skuza-oss/vodka). This is a standalone prototype for [issue #4740](https://github.com/skuza-oss/vodka/issues/4740). It checks installed mods before starting the launcher. The window and reports are in Russian.
 
-## Run
+## [Download for Windows x64 · Скачать для Windows](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest)
 
-Download the Windows ZIP from [Releases](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest), extract it to a separate folder, and start **Scan.cmd** for a first look. Select the folder containing **vodka-launcher.exe**. No Python installation is needed for the release build.
+[Setup.exe](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-Setup.exe) · [Portable ZIP](https://github.com/Kelltomal/VODKA-Mod-Updater/releases/latest/download/VODKA-Mod-Updater-portable-win-x64.zip)
+## Установка за минуту
+
+1. Закройте игру и VODKA. В разделе **Assets** скачайте **VODKA-Mod-Updater-Setup.exe**. Нужен только этот файл.
+2. Запустите установщик. Проверьте найденную папку. Если поле пустое, нажмите **Обзор** и выберите **vodka-launcher.exe**.
+3. Оставьте галочку для автообновления проверенных модов или снимите её для простой проверки версий. Нажмите **Установить**.
+4. Откройте **VODKA** на рабочем столе. После проверки откроется лаунчер. Запустите игру как обычно.
+
+**Обновление программы.** Закройте обновлятор и запустите новый Setup. Установка для текущего пользователя. Python и права администратора не требуются. Сборка Windows x64 без цифровой подписи.
+
+**Без установки.** Распакуйте архив **VODKA-Mod-Updater-portable-win-x64.zip** целиком в постоянную папку. Запустите **CreateShortcut.cmd**, проверьте путь и нажмите **Создать ярлык**. Не перемещайте папку. Для проверки без обновления и запуска игры используйте **Scan.cmd**.
+
+**Удаление.** Откройте «Параметры Windows → Приложения → Установленные приложения» и удалите VODKA Mod Updater. Если ярлык всё ещё ведёт на установленную программу, он заменится сохранённым оригиналом при наличии копии. Для переносной версии удалите ярлык вручную. Копия лежит в `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Моды и настройки сохраняются.
+
+Неизвестные или изменённые файлы могут не распознаться. Перед автообновлением сохраните копию модов.
+
+## Windows installation
+
+1. Close the game and VODKA. Under **Assets**, download **VODKA-Mod-Updater-Setup.exe**. This unsigned Windows x64 installer includes the app. No Python or administrator rights required.
+2. Run Setup. Check the detected folder or click **Browse** and select **vodka-launcher.exe**.
+3. Leave automatic updates checked to apply verified updates, or clear it for version checks only. Click **Install**.
+4. Open **VODKA** on the desktop. The updater checks your mods and opens the launcher. Start the game as usual.
+
+**Upgrade** by closing the updater and running the new Setup. Rerun Setup to change the folder or mode.
+
+**Portable option.** Extract **VODKA-Mod-Updater-portable-win-x64.zip** into a permanent folder. Run **CreateShortcut.cmd**, confirm the VODKA folder and click **Create shortcut**. Keep the folder in place. Use **Scan.cmd** for a check without updates or launch.
+
+**Uninstall** via Windows Settings → Apps → Installed apps → VODKA Mod Updater. Setup restores the previous shortcut if available and the current link still targets the installed updater. Portable users can remove the shortcut manually. The original shortcut backup is at `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\Original-VODKA.lnk`. Mods and settings remain.
+
+Only matching profiles are eligible for updates. Back up mods before enabling automatic updates.
+
+
+## Other entry points
 
 | Entry point | Behavior |
 | --- | --- |
@@ -56,3 +88,7 @@ build.cmd
 The executable is produced in dist. Run from source with `python updater.py --scan`. To produce a local detection report without opening the game, run `python updater.py --scan --report "D:\Games\VODKA"` with your actual path.
 
 The implementation was prepared with OpenAI Codex. The banner is AI-generated. This project is independent of the VODKA and PortWatch maintainers.
+
+## Publishing each release
+
+Set the version in Setup.cs. After build.cmd, run `powershell -NoProfile -File .\package.ps1`. This builds and tests Setup, packages the portable ZIP and generates **release/RELEASE.md** from **INSTALL.md** with current SHA-256 hashes. Include the generated notes in every release. Use **PublishRelease.cmd** with a new version tag after pushing the matching commit and signing in to GitHub CLI.
