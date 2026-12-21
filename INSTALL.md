@@ -1,5 +1,39 @@
 [![Читать на русском](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/read-ru.svg)](https://github.com/Kelltomal/VODKA-Mod-Updater/blob/main/README.ru.md)
 
+## What's new in 0.1.3
+
+**Automatic updates are still optional.** In **AutoUpdate.cmd** mode, verified packages update automatically. The updater asks before adding or replacing `ViceHook.dll`, `xinput1_4.dll`, `vise_core.dll` or `hid.dll`. Choose **Skip** to leave that entire package untouched and continue with the others.
+
+Run **ReviewUpdates.cmd** to approve each package before installation. Use **Scan.cmd** to check versions without installing updates or launching VODKA.
+
+![VISE update with DLL options and a summary of file changes](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/update-en.png)
+
+### Keep your existing DLLs
+
+When a package would replace existing DLLs, choose **Keep my DLLs**. Open **View files** to check the list, then click **Update**. If nothing else needs updating, click **Save choice**. The updater excludes those DLLs from future updates. Missing DLLs still install from the package. Older DLLs may be incompatible with newer mods.
+
+To resume updates, open **Mod files**, select the excluded file and click **Exclude / include**. For a manually linked file, choose **GitHub updates** again.
+
+<details>
+<summary>Example with three DLLs kept and one new file</summary>
+
+![Keep my DLLs selected](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/keep-en.png)
+
+![New files and libraries that will stay unchanged](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/files-en.png)
+
+</details>
+
+<details>
+<summary>Compare SHA-256 checksums</summary>
+
+Open **SHA-256 checksums**. Compare the downloaded ZIP digest with the archive digest on GitHub. Extracted files have separate hashes. A match confirms download integrity but cannot establish publisher identity.
+
+![Package SHA-256 and individual file hashes](https://raw.githubusercontent.com/Kelltomal/VODKA-Mod-Updater/main/hashes-en.png)
+
+</details>
+
+Screenshots show sample data. Versions and checksums are illustrative.
+
 ## Switch to Russian
 
 Open **Mod files → Language • config.ini**, or press **Win + R** and enter `%LOCALAPPDATA%\Kelltomal\VODKA-Mod-Updater\config.ini`. Setup or the first run creates this file. Under `[interface]`, change the existing language line and save the file.

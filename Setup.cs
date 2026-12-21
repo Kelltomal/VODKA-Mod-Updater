@@ -18,7 +18,7 @@ class Setup {
  static string here=AppDomain.CurrentDomain.BaseDirectory;
  static string dir=Path.Combine(local,"Programs","Kelltomal","VODKA-Mod-Updater");
  static string state=Path.Combine(local,"Kelltomal","VODKA-Mod-Updater");
- static string[] files={App,"AutoUpdate.cmd","Scan.cmd","ChooseFolder.cmd","CreateShortcut.cmd","README.md","README.ru.md",Tool};
+ static string[] files={App,"AutoUpdate.cmd","ReviewUpdates.cmd","Scan.cmd","ChooseFolder.cmd","CreateShortcut.cmd","README.md","README.ru.md",Tool};
  static bool ru=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru";
  static bool portable;
  static string L(string a,string b){return ru?a:b;}
@@ -152,7 +152,7 @@ class Setup {
   w.Controls.AddRange(new Control[]{box,browse,auto,note,go,cancel});w.ActiveControl=go;w.AcceptButton=go;w.CancelButton=cancel;
   return w;
  }
- const string Version="0.1.2";
+ const string Version="0.1.3";
  [STAThread] static int Main(string[] args){
   Application.EnableVisualStyles();
 #if !TEST

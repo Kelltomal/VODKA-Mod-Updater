@@ -1,6 +1,7 @@
 from pathlib import Path
 import os,sys,io,zipfile,hashlib,json,re,time,shutil,subprocess,threading,queue,urllib.request as web,concurrent.futures as cf,ctypes,traceback
 import configparser
+from preview import Package, Preview, confirm
 config_path=Path(os.environ['LOCALAPPDATA'])/'Kelltomal'/'VODKA-Mod-Updater'/'config.ini'
 def read_language(path):
  cfg=configparser.ConfigParser(interpolation=None)
@@ -156,6 +157,8 @@ RU={'Select the VODKA folder containing vodka-launcher.exe': 'Выберите �
  'unreadable': 'не читается',
  'local': 'своя разработка',
  'disabled': 'отключён'}
+RU.update({'Package conflict: ':'Конфликт пакетов: ', 'Skipped':'Пропущено',
+ 'Update cancelled':'Обновление отменено', 'Source changed.':'Источник изменился.'})
 def tr(s):
  return RU.get(s,s) if language=='ru' else s
 
@@ -292,47 +295,56 @@ def recover():
   else:p.unlink(missing_ok=True)
  if (b/'installed.json').exists():put(state,(b/'installed.json').read_bytes())
  else:state.unlink(missing_ok=True)
+ if (b/'previous-sources.json').exists():
+  put(home/'sources.json',(b/'previous-sources.json').read_bytes())
+ elif (b/'no-sources').exists():
+  (home/'sources.json').unlink(missing_ok=True)
  marker.unlink()
-def apply(batch):
+def request_preview(plan):
+ answer=queue.Queue()
+ events.put(('preview',(plan,answer)))
+ return answer.get()
+
+def check_owners(db,key,files):
+ owners={Path(f):k for k,entry in db.items() if k!=key for f in entry['hash']}
+ for f in files:
+  require(Path(f) not in owners,tr('Package conflict: ')+f)
+
+def apply(batch,approve=request_preview):
  closed()
- old=json.loads(state.read_text()) if state.exists() else {}
- changes={}
+ before=state.read_bytes()
+ db=json.loads(before)
  protected=prefs()
- for k,(v,files) in batch.items():
-  require(k not in protected,tr('Local package'))
-  for f in files:
-   require(f not in protected or f in old[k]['hash'],tr('Protected file ')+f)
-  if k in old:
-   for f,h in old[k]['hash'].items():
-    if f in protected:continue
-    require(dest(f).exists() and sha(dest(f).read_bytes())==h,tr('External change ')+f)
-  for f,data in files.items():
-   if f in protected:continue
-   p=dest(f)
-   if p.exists() and p.read_bytes()==data:continue
-   if k in old:require(not p.exists() or f in old[k]['hash'],tr('New conflict ')+f)
-   changes[f]=data
-  old[k]={'version':v,'hash':{f:sha(d) for f,d in files.items()}}
- b=home/'backups'/time.strftime('%Y%m%d-%H%M%S')
- b.mkdir(parents=True)
- for f in changes:
-  if dest(f).exists():
-   (b/f).parent.mkdir(parents=True,exist_ok=True)
-   shutil.copy2(dest(f),b/f)
- if state.exists():shutil.copy2(state,b)
- (b/'files.json').write_text(json.dumps(list(changes)))
- marker=home/'pending'
- put(marker,b.name.encode())
- try:
-  closed()
-  for f,data in changes.items():put(dest(f),data)
-  for f,data in changes.items():require(dest(f).read_bytes()==data,tr('Write error ')+f)
-  put(state,json.dumps(old,indent=2).encode())
-  marker.unlink()
- except BaseException:
-  recover()
-  raise
- return len(changes)
+ changes={};original={};entries={};kept=set()
+ reserved=set()
+ for k,(v,pkg) in batch.items():
+  require(k in db and k not in protected,tr('Local package'))
+  hashes=db[k]['hash']
+  check_owners(db,k,pkg.files)
+  for f in pkg.files:
+   require(Path(f) not in reserved,tr('Package conflict: ')+f)
+   reserved.add(Path(f))
+   require(f not in protected or f in hashes,tr('Protected file ')+f)
+  old={f:fingerprint(f) for f in hashes.keys() | pkg.files.keys() if f not in protected}
+  for f,h in old.items():
+   require(h==hashes.get(f,'missing'),(tr('External change ') if f in hashes else tr('New conflict '))+f)
+   if h=='missing':require(status(f,'')==tr('Missing'),tr('New conflict ')+f)
+  delta={f:data for f,data in pkg.files.items() if f in old and old[f]!=sha(data)}
+  plan=Preview(pkg,old,delta,mods[k][2] if k in mods else k,db[k]["version"])
+  if delta and (plan.shared or '--review' in sys.argv) and not approve(plan):
+   events.put((k,tr('Skipped')))
+   continue
+  kept.update(plan.keep)
+  changes.update(plan.writes)
+  original.update(old)
+  if not plan.writes and (plan.keep or all(f in protected for f in pkg.files)):
+   events.put((k,tr('Skipped')))
+   continue
+  entries[k]={'version':v,'hash':{f:sha(d) for f,d in pkg.files.items()}}
+ if entries or kept:
+  require(state.read_bytes()==before and prefs()==protected,tr('Source changed.'))
+  replace_files(changes,original,entries,kept)
+ return entries
 
 def fetch(url,limit,timeout):
  with web.urlopen(web.Request(url,headers={'User-Agent':'VODKA-ModUpdater/1.0'}),timeout=timeout) as r:
@@ -358,7 +370,7 @@ def release(k,current):
  digest=re.search(r'sha256:([a-f0-9]{64})',block)[1]
  data=fetch(base+path,140000000,35)
  require(sha(data)==digest,tr('SHA-256 mismatch'))
- return v,package(k,v,data)
+ return v,Package(repo,tag,name,digest,package(k,v,data))
 def log(s):
  with (home/'history.log').open('a',encoding='utf8') as f:f.write(time.strftime('%Y-%m-%d %H:%M:%S ')+s+'\n')
 events=queue.Queue()
@@ -471,7 +483,7 @@ def fixed_package(k,v):
    digest=re.search(r'sha256:([a-f0-9]{64})',block)[1]
    raw=fetch(root+path,140000000,40)
    require(sha(raw)==digest,tr('Archive checksum mismatch'))
-   return package(k,v,raw)
+   return Package(repo,tag,name,digest,package(k,v,raw))
   except (IndexError,web.HTTPError):continue
  raise ValueError(tr('Exact release not found. Files left untouched.'))
 def linked_asset(f,repo):
@@ -496,11 +508,12 @@ def linked_asset(f,repo):
    require(len(hits)==1 and hits[0].file_size<=50000000,tr('The ZIP must contain exactly one matching filename.'))
    raw=z.read(hits[0])
  require(raw,tr('Empty asset'))
- return tag,raw
-def replace_files(changes,original,entry=None):
+ return Package(repo,tag,name,digest,{f:raw})
+def replace_files(changes,original,entries=None,kept=()):
  closed()
  require(not (home/'pending').exists(),tr('Recovery pending'))
- require(changes and all(fingerprint(f)==original[f] and original[f]!='unreadable' for f in changes),tr('Files changed during review. Scan again.'))
+ require(all(f.lower().endswith('.dll') and f not in changes and original.get(f) not in (None,'missing','unreadable') for f in kept),tr('Source changed.'))
+ require((changes or entries or kept) and all(fingerprint(f)==original[f] and original[f]!='unreadable' for f in original),tr('Files changed during review. Scan again.'))
  b=home/'backups'/(time.strftime('%Y%m%d-%H%M%S')+'-'+os.urandom(4).hex())
  b.mkdir(parents=True)
  for f in changes:
@@ -509,33 +522,42 @@ def replace_files(changes,original,entry=None):
    shutil.copy2(dest(f),b/f)
    require(sha((b/f).read_bytes())==original[f],tr('Backup mismatch'))
  shutil.copy2(state,b)
+ if kept:
+  sources=home/'sources.json'
+  if sources.exists():shutil.copy2(sources,b/'previous-sources.json')
+  else:(b/'no-sources').touch()
  (b/'files.json').write_text(json.dumps(list(changes)))
  closed()
- require(all(fingerprint(f)==original[f] for f in changes),tr('Files changed. Scan again.'))
+ require(all(fingerprint(f)==original[f] for f in original),tr('Files changed. Scan again.'))
  marker=home/'pending'
  put(marker,b.name.encode())
  try:
   for f,data in changes.items():
    put(dest(f),data)
    require(fingerprint(f)==sha(data),tr('Write failed: ')+f)
-  if entry:
+  if kept:
+   config=prefs()
+   for f in kept:config[f]={'mode':'local'}
+   put(sources,json.dumps(config,indent=2).encode())
+  if entries:
    db=json.loads(state.read_text())
-   db[entry[0]]=entry[1]
+   db.update(entries)
    put(state,json.dumps(db,indent=2).encode())
   marker.unlink()
  except BaseException:
   recover()
   raise
- log(tr('Restored: ')+', '.join(changes)+tr(' | Backup ')+b.name)
+ log(('Записано: ' if language=='ru' else 'Written: ')+', '.join(changes)+tr(' | Backup ')+b.name)
  return b
-def repair(k,selected,original):
+def prepare_repair(k,selected,original):
  require(not is_local(k),tr('Switch this package to GitHub updates first.'))
  kind,bad,entry=scan_items()[k]
  require(kind==tr('Review') and selected and all(bad.get(f) in (tr('Modified'),tr('Missing')) for f in selected),tr('Selection changed or disabled. Scan again.'))
  closed()
- files=fixed_package(k,entry['version'])
+ pkg=fixed_package(k,entry['version'])
+ files=pkg.files
  require(all(f in files and sha(files[f])==entry['hash'][f] for f in selected),tr('Exact files unavailable. Custom files cannot be restored from this release.'))
- return replace_files({f:files[f] for f in selected},original,(k,entry))
+ return Preview(pkg,original,{f:files[f] for f in selected},mods[k][2]),entry
 def detect():
  repos,names,mode=pw_data()
  current=scan_items()
@@ -577,8 +599,8 @@ linked={}
 def linked_check(f,cfg):
  try:
   if fingerprint(f)=='unreadable':return
-  tag,raw=linked_asset(f,cfg['repo'])
-  if sha(raw)!=fingerprint(f):linked[f]=tag
+  pkg=linked_asset(f,cfg['repo'])
+  if sha(pkg.files[f])!=fingerprint(f):linked[f]=pkg.tag
  except Exception as e:log(f+' — '+str(e))
 def check():
  try:
@@ -610,9 +632,9 @@ def check():
      log(k+' '+repr(e))
      events.put((k,tr('Check failed')))
   if batch and auto:
-   apply(batch)
+   installed=apply(batch)
    safe_detect()
-   for k,(v,_) in batch.items():events.put((k,tr('Updated to ')+v))
+   for k in installed:events.put((k,tr('Updated to ')+batch[k][0]))
  except Exception as e:
   log(traceback.format_exc())
   events.put(('error',str(e)))
@@ -732,9 +754,7 @@ def manage(root,refresh):
     if not fs:tip.configure(text=tr('Select one or more missing or modified files first.'));return
     if not all(current[k][1].get(f) in (tr('Missing'),tr('Modified')) for f in fs):raise ValueError(tr('Only missing or modified files can be restored.'))
     original={f:fingerprint(f) for f in fs}
-    question=tr('Restore from ')+mods[k][0]+' '+current[k][2]['version']+'?\n\n'+'\n'.join(fs[:8])+('\n…' if len(fs)>8 else '')+tr('\n\nFiles selected: ')+str(len(fs))+tr('. Modified files will be backed up.')
-    if not messagebox.askyesno(tr('Confirm repair'),question,parent=w,default='no'):return
-    def job():return repair(k,fs,original)
+    def job():return prepare_repair(k,fs,original)
    else:
     repo=cfg[k]['repo'];original={k:fingerprint(k)}
     def job():return linked_asset(k,repo)
@@ -749,14 +769,24 @@ def manage(root,refresh):
     res=q.get()
     try:
      if isinstance(res,Exception):raise res
-     if k not in mods:
-      tag,data=res
-      if sha(data)==original[k]:
-       linked.pop(k,None);reload_list(k);tip.configure(text=tr('Matches ')+repo+' '+tag);return
-      if not messagebox.askyesno(tr('Confirm replacement'),tr('Replace ')+k+tr(' from github.com/')+repo+' ('+tag+tr(')?\n\nThis will run third-party code on the next game launch. Your file will be backed up.\n\nSHA-256: ')+sha(data),parent=w,default='no'):reload_list(k);return
+     repairing=k in mods
+     if repairing:
+      plan,entry=res
+     else:
+      plan=Preview(res,original,res.files,k)
+      if sha(res.files[k])==original[k]:
+       linked.pop(k,None);reload_list(k);tip.configure(text=tr('Matches ')+repo+' '+res.tag);return
+     if not confirm(w,plan,language=='ru',repairing):
+      reload_list(k);tip.configure(text=tr('Update cancelled'));return
+     db=json.loads(state.read_text())
+     check_owners(db,k,plan.changes)
+     if repairing:
+      require(not is_local(k) and scan_items()[k][2]==entry and not set(plan.changes).intersection(prefs()),tr('Source changed.'))
+     else:
       require(prefs().get(k)=={'mode':'github','repo':repo},tr('Source changed.'))
-      res=replace_files({k:data},original);linked.pop(k,None)
-     reload_list(k);tip.configure(text=tr('Done. Backup: ')+str(res))
+     res=replace_files(plan.writes,original,{k:entry} if repairing and plan.writes else None,plan.keep)
+     linked.pop(k,None)
+     reload_list(k);tip.configure(text=tr('Done. Backup: ')+str(res) if plan.writes else tr('Local development'))
     except Exception as e:
      log(str(e));reload_list(k);messagebox.showerror(tr('Files unchanged or recovery required'),str(e),parent=w)
    for b in actions.winfo_children():b.configure(state='disabled')
@@ -881,6 +911,17 @@ def gui():
   nonlocal timer
   while not events.empty():
    k,s=events.get()
+   if k=='preview':
+    plan,answer=s
+    approved=False
+    try:
+     root.deiconify()
+     approved=confirm(root,plan,language=='ru')
+    except Exception as exc:
+     log(traceback.format_exc())
+     messagebox.showerror('VODKA',str(exc),parent=root)
+    finally:answer.put(approved)
+    continue
    if k=='detect':
     found,total,extra=s
     for key,item in sources.items():

@@ -1,19 +1,19 @@
 ﻿Set-Location $PSScriptRoot
 $guide=Get-Content INSTALL.md -Raw -Encoding UTF8
-foreach($image in 'setup-en.png','shortcut-en.png','mod-check-en.png','repair-en.png','local-en.png'){
+foreach($image in 'setup-en.png','shortcut-en.png','mod-check-en.png','update-en.png','keep-en.png','files-en.png','hashes-en.png','repair-en.png','local-en.png'){
  if(!(Test-Path -LiteralPath $image) -or !$guide.Contains("/"+$image+")")){throw "Missing guide screenshot: $image"}
 }
 $ruGuide=Get-Content README.ru.md -Raw -Encoding UTF8
-foreach($image in 'mod-check-ru.png','repair-ru.png','local-ru.png'){
+foreach($image in 'setup-ru.png','shortcut-ru.png','mod-check-ru.png','update-ru.png','keep-ru.png','files-ru.png','hashes-ru.png','repair-ru.png','local-ru.png'){
  if(!(Test-Path -LiteralPath $image) -or !$ruGuide.Contains("/"+$image+")")){throw "Missing Russian screenshot: $image"}
 }
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $cc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $flags=@('/nologo','/target:winexe','/platform:x64','/optimize+','/resource:miami.png,miami.png')
-$items=@('VODKA-Mod-Updater.exe','ShortcutTool.exe','Scan.cmd','ChooseFolder.cmd','AutoUpdate.cmd','CreateShortcut.cmd','README.md','README.ru.md')
+$items=@('VODKA-Mod-Updater.exe','ShortcutTool.exe','Scan.cmd','ChooseFolder.cmd','AutoUpdate.cmd','ReviewUpdates.cmd','CreateShortcut.cmd','README.md','README.ru.md')
 if(!(Test-Path dist/VODKA-Mod-Updater.exe)){throw 'Run build.cmd first'}
-Copy-Item CreateShortcut.cmd,Scan.cmd,ChooseFolder.cmd,AutoUpdate.cmd,README.md,README.ru.md dist -Force
+Copy-Item CreateShortcut.cmd,Scan.cmd,ChooseFolder.cmd,AutoUpdate.cmd,ReviewUpdates.cmd,README.md,README.ru.md dist -Force
 & $cc @flags /define:HELPER /out:dist/ShortcutTool.exe Setup.cs
 if($LASTEXITCODE){throw 'Shortcut helper build failed'}
 $resources=$items | ForEach-Object {"/resource:dist\$_,$_"}
